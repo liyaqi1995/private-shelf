@@ -1,0 +1,17 @@
+{
+  "name": "私密书架",
+  "short_name": "私密书架",
+  "description": "私人连载阅读器",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#DCE8C8",
+  "theme_color": "#DCE8C8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
