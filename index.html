@@ -822,15 +822,30 @@
       }
     }
 
-    async function loadFromNetworkAndDecrypt(passphrase, silent = false) {
-      const metaResp = await fetch('meta.json?t=' + Date.now(), { cache: 'no-store' });
+    async function fetchWithTimeout(url, timeoutMs = 20000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const resp = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return resp;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function loadFromNetworkAndDecrypt(passphrase, silent = false, onStatus = null) {
+      if (onStatus) onStatus('正在检查书库版本...');
+      const metaResp = await fetchWithTimeout('meta.json?t=' + Date.now(), 15000);
       const meta = await metaResp.json();
       if (bookData && readState.version === meta.version) {
         if (!silent) showToast(`已是最新（共 ${meta.chapterCount} 章）`);
         return false;
       }
-      const encResp = await fetch('book.enc.json?t=' + Date.now(), { cache: 'no-store' });
+      if (onStatus) onStatus('正在下载加密书库...');
+      const encResp = await fetchWithTimeout('book.enc.json?t=' + Date.now(), 30000);
       const encObj = await encResp.json();
+      if (onStatus) onStatus('正在本地解密...');
       const decrypted = await decryptBook(encObj, passphrase);
 
       bookData = decrypted;
@@ -846,8 +861,20 @@
     }
 
     async function unlockWithPassphrase(passphrase, isAuto = false) {
+      const btn = $('unlock-btn');
+      const errEl = $('lock-error');
+      const setStatus = (msg) => {
+        if (!isAuto) btn.textContent = msg;
+      };
       try {
-        $('lock-error').textContent = '';
+        errEl.textContent = '';
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error('当前非 HTTPS 安全环境，请使用 https:// 链接在 Safari 中打开');
+        }
+        if (!isAuto) {
+          btn.disabled = true;
+          setStatus('正在解锁...');
+        }
         // Try cached encrypted blob first for instant open
         const cachedRaw = localStorage.getItem(STORAGE_CACHE);
         if (cachedRaw) {
@@ -860,7 +887,7 @@
             localStorage.removeItem(STORAGE_CACHE);
           }
         }
-        const updated = await loadFromNetworkAndDecrypt(passphrase, isAuto);
+        const updated = await loadFromNetworkAndDecrypt(passphrase, isAuto, setStatus);
         $('lock-screen').classList.add('hidden');
         localStorage.setItem(STORAGE_PASS, passphrase);
         if (updated || !cachedRaw) {
@@ -871,15 +898,28 @@
           localStorage.removeItem(STORAGE_PASS);
           $('lock-screen').classList.remove('hidden');
         } else {
-          $('lock-error').textContent = '口令不正确或网络加载失败';
+          if (err.name === 'AbortError') {
+            errEl.textContent = '网络请求超时，请检查网络后重试';
+          } else if (err.name === 'OperationError') {
+            errEl.textContent = '口令不正确，请重新输入';
+          } else {
+            errEl.textContent = '解锁失败：' + (err.message || '请检查网络或口令');
+          }
         }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '解锁阅读';
       }
     }
 
     // Event bindings
     $('unlock-btn').onclick = () => {
       const p = $('pass-input').value.trim();
-      if (p) unlockWithPassphrase(p, false);
+      if (!p) {
+        $('lock-error').textContent = '请输入阅读口令';
+        return;
+      }
+      unlockWithPassphrase(p, false);
     };
     $('pass-input').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') $('unlock-btn').click();
