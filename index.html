@@ -6,6 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="私密书架" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#DCE8C8" id="meta-theme-color" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -103,7 +104,7 @@
       min-height: 18px;
     }
 
-    /* Fixed Minimal Header & Footer (like IMG_8020.PNG) */
+    /* Fixed Minimal Header & Footer */
     .reader-header {
       position: fixed;
       top: 0;
@@ -118,6 +119,7 @@
       justify-content: space-between;
       z-index: 20;
       transition: background-color 0.25s ease;
+      gap: 8px;
     }
     .header-left {
       display: flex;
@@ -126,7 +128,26 @@
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
-      max-width: 78%;
+      flex: 1;
+      min-width: 0;
+    }
+    .header-pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--panel-border);
+      background: transparent;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .header-pill.accent {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .header-ch {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       cursor: pointer;
     }
     .header-right {
@@ -134,6 +155,7 @@
       opacity: 0.85;
       white-space: nowrap;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .reader-footer {
@@ -244,17 +266,26 @@
       pointer-events: auto;
     }
 
-    .tb-title {
+    .tb-book-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 15px;
       font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+      cursor: pointer;
+      max-width: 58%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: 56%;
     }
     .tb-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
     }
     .icon-btn {
@@ -262,7 +293,7 @@
       border: 1px solid var(--panel-border);
       color: var(--text);
       border-radius: 10px;
-      padding: 6px 11px;
+      padding: 6px 10px;
       font-size: 13px;
       cursor: pointer;
     }
@@ -279,24 +310,25 @@
     .bottom-btn-row {
       display: flex;
       justify-content: space-around;
-      gap: 8px;
+      gap: 4px;
     }
     .bottom-btn {
       flex: 1;
-      padding: 10px 6px;
+      padding: 10px 4px;
       border-radius: 10px;
       border: none;
       background: transparent;
       color: var(--text);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
     }
     .bottom-btn:active {
       background: var(--panel-border);
     }
 
-    /* Settings Sheet */
+    /* Sheets & Backdrop */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -306,7 +338,7 @@
     }
     .sheet-backdrop.open { display: block; }
 
-    .settings-sheet {
+    .settings-sheet, .bookshelf-sheet {
       position: fixed;
       left: 0;
       right: 0;
@@ -319,8 +351,72 @@
       z-index: 70;
       transform: translateY(100%);
       transition: transform 0.25s ease;
+      max-height: 75vh;
+      overflow-y: auto;
     }
-    .settings-sheet.open { transform: translateY(0); }
+    .settings-sheet.open, .bookshelf-sheet.open { transform: translateY(0); }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .book-card {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--panel-border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .book-card:last-child { margin-bottom: 0; }
+    .book-card.active {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .book-card-name {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .book-badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .book-card-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .book-card-progress {
+      font-size: 12px;
+      color: var(--accent);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
     .setting-row {
       display: flex;
       align-items: center;
@@ -390,6 +486,30 @@
       padding: 14px 16px 10px;
       border-bottom: 1px solid var(--panel-border);
     }
+    .toc-book-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+    .toc-book-tab {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--panel-border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .toc-book-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
     .toc-head-top {
       display: flex;
       justify-content: space-between;
@@ -397,7 +517,7 @@
       margin-bottom: 10px;
     }
     .toc-book-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 600;
     }
     .toc-search {
@@ -474,6 +594,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
+      white-space: nowrap;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -483,18 +604,19 @@
   <div id="lock-screen">
     <div class="lock-card">
       <h1 class="lock-title">私密书架</h1>
-      <p class="lock-sub">内容已加密，请输入阅读口令</p>
+      <p class="lock-sub">请输入阅读口令</p>
       <input type="password" id="pass-input" class="lock-input" placeholder="输入口令" autocomplete="current-password" />
       <button id="unlock-btn" class="lock-btn">解锁阅读</button>
-      <div id="lock-error" class="lock-error"></div>
+      <div id="lock-error" class="lock-error" role="status"></div>
     </div>
   </div>
 
   <!-- Minimal Fixed Header -->
   <header class="reader-header" id="reader-header">
-    <div class="header-left" id="header-toc-trigger" title="点击打开章节目录">
-      <span style="padding:2px 7px;border-radius:6px;border:1px solid var(--panel-border);font-size:12px;">目录</span>
-      <span id="header-chapter-title" style="overflow:hidden;text-overflow:ellipsis;">加载中...</span>
+    <div class="header-left">
+      <button class="header-pill accent" id="header-shelf-trigger" title="切换书籍">书架</button>
+      <span class="header-pill" id="header-toc-trigger" title="点击打开章节目录">目录</span>
+      <span class="header-ch" id="header-chapter-title">加载中...</span>
     </div>
     <div class="header-right" id="header-sync-btn">检查更新</div>
   </header>
@@ -517,7 +639,10 @@
 
   <!-- Top Toolbar -->
   <div class="toolbar-top" id="toolbar-top">
-    <div class="tb-title" id="tb-book-title">私密书架</div>
+    <button class="tb-book-switch" id="tb-book-title">
+      <span id="tb-book-name">私密书架</span>
+      <span style="font-size:11px;opacity:0.75;">▾</span>
+    </button>
     <div class="tb-actions">
       <button class="icon-btn" id="btn-refresh">同步最新</button>
       <button class="icon-btn" id="btn-lock">锁定</button>
@@ -532,14 +657,24 @@
     </div>
     <div class="bottom-btn-row">
       <button class="bottom-btn" id="btn-prev">上一章</button>
+      <button class="bottom-btn" id="btn-shelf">书架</button>
       <button class="bottom-btn" id="btn-toc">目录</button>
-      <button class="bottom-btn" id="btn-settings">排版与颜色</button>
+      <button class="bottom-btn" id="btn-settings">排版</button>
       <button class="bottom-btn" id="btn-next">下一章</button>
     </div>
   </div>
 
   <!-- Backdrop -->
   <div class="sheet-backdrop" id="backdrop"></div>
+
+  <!-- Bookshelf Sheet -->
+  <div class="bookshelf-sheet" id="bookshelf-sheet">
+    <div class="sheet-title">
+      <span>切换书籍</span>
+      <span class="sheet-sub" id="shelf-total-info"></span>
+    </div>
+    <div id="bookshelf-list"></div>
+  </div>
 
   <!-- Settings Sheet -->
   <div class="settings-sheet" id="settings-sheet">
@@ -582,6 +717,7 @@
   <!-- TOC Drawer -->
   <aside class="toc-drawer" id="toc-drawer">
     <div class="toc-head">
+      <div class="toc-book-tabs" id="toc-book-tabs"></div>
       <div class="toc-head-top">
         <span class="toc-book-title" id="toc-meta-info">目录</span>
         <button class="icon-btn" id="toc-sort-btn">倒序</button>
@@ -610,9 +746,13 @@
     };
 
     const STORAGE_PREFS = 'nz_reader_prefs_v1';
-    const STORAGE_STATE = 'nz_reader_state_v1';
+    const STORAGE_STATE_V1 = 'nz_reader_state_v1';
+    const STORAGE_STATE_V2 = 'nz_reader_state_v2';
     const STORAGE_PASS  = 'nz_reader_pass_v1';
-    const STORAGE_CACHE = 'nz_reader_cache_v1';
+    const STORAGE_META_CACHE = 'nz_reader_meta_v2';
+
+    const IDB_NAME = 'nz_private_shelf_db';
+    const IDB_STORE = 'books';
 
     let prefs = {
       fontSize: 20,
@@ -622,13 +762,35 @@
       ...JSON.parse(localStorage.getItem(STORAGE_PREFS) || '{}'),
     };
 
-    let readState = {
-      chapterId: 0,
-      scrollRatio: 0,
-      version: '',
-      ...JSON.parse(localStorage.getItem(STORAGE_STATE) || '{}'),
-    };
+    function loadInitialState() {
+      const v2Raw = localStorage.getItem(STORAGE_STATE_V2);
+      if (v2Raw) {
+        try {
+          const parsed = JSON.parse(v2Raw);
+          if (parsed && parsed.books) return parsed;
+        } catch (_) {}
+      }
+      // Migrate v1 progress seamlessly into book 'nzzs'
+      const v1Raw = localStorage.getItem(STORAGE_STATE_V1);
+      const booksState = {};
+      if (v1Raw) {
+        try {
+          const v1 = JSON.parse(v1Raw);
+          booksState.nzzs = {
+            chapterId: v1.chapterId || 0,
+            scrollRatio: v1.scrollRatio || 0,
+            version: v1.version || '',
+          };
+        } catch (_) {}
+      }
+      return { currentBookId: 'nzzs', books: booksState };
+    }
 
+    let appState = loadInitialState();
+    let shelfMeta = null;
+    let readerBusy = false;
+
+    const decryptedCache = {}; // in-memory decrypted books by id
     let bookData = null;
     let tocReversed = false;
     let tocVolumeFilter = '全部';
@@ -642,6 +804,57 @@
       t.classList.add('show');
       clearTimeout(t._timer);
       t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function openIdb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('no idb'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+            req.result.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await openIdb();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function idbSet(key, val) {
+      try {
+        const db = await openIdb();
+        await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (_) {}
+    }
+
+    function getBookProgress(bookId) {
+      if (!appState.books[bookId]) {
+        appState.books[bookId] = { chapterId: 0, scrollRatio: 0, version: '' };
+      }
+      return appState.books[bookId];
+    }
+
+    function saveAppState() {
+      localStorage.setItem(STORAGE_STATE_V2, JSON.stringify(appState));
     }
 
     function applyPrefs() {
@@ -712,8 +925,11 @@
       if (!bookData || !bookData.chapters.length) return;
       const idx = Math.max(0, Math.min(chapterId, bookData.chapters.length - 1));
       const ch = bookData.chapters[idx];
-      readState.chapterId = idx;
+      const prog = getBookProgress(appState.currentBookId);
+      prog.chapterId = idx;
 
+      $('tb-book-name').textContent = bookData.title;
+      document.title = `${bookData.title} · 私密书架`;
       $('header-chapter-title').textContent = ch.title;
       $('chapter-title').textContent = ch.title;
 
@@ -745,28 +961,66 @@
         });
       } else {
         window.scrollTo(0, 0);
-        readState.scrollRatio = 0;
+        prog.scrollRatio = 0;
         updateFooterProgress();
       }
-      saveReadState();
+      saveAppState();
     }
 
     function updateFooterProgress() {
       if (!bookData) return;
+      const prog = getBookProgress(appState.currentBookId);
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-      readState.scrollRatio = ratio;
+      prog.scrollRatio = ratio;
       const pct = Math.round(ratio * 100);
-      $('footer-progress').textContent = `第 ${readState.chapterId + 1} / ${bookData.chapters.length} 章 · ${pct}%`;
+      $('footer-progress').textContent = `${bookData.title} · 第 ${prog.chapterId + 1}/${bookData.chapters.length} 章 · ${pct}%`;
     }
 
-    function saveReadState() {
-      localStorage.setItem(STORAGE_STATE, JSON.stringify(readState));
+    function renderBookshelf() {
+      const list = $('bookshelf-list');
+      list.innerHTML = '';
+      const books = (shelfMeta && shelfMeta.books) || [];
+      $('shelf-total-info').textContent = `共 ${books.length} 本`;
+      books.forEach((b) => {
+        const active = b.id === appState.currentBookId;
+        const prog = getBookProgress(b.id);
+        const card = document.createElement('button');
+        card.className = 'book-card' + (active ? ' active' : '');
+        card.setAttribute('aria-current', String(active));
+        const wan = (b.totalChars / 10000).toFixed(1);
+        card.innerHTML = `
+          <span>
+            <span class="book-card-name">
+              <span></span>
+              ${active ? '<span class="book-badge">当前在读</span>' : ''}
+            </span>
+            <span class="book-card-meta"></span>
+          </span>
+          <span class="book-card-progress">第 ${(prog.chapterId || 0) + 1} 章</span>
+        `;
+        card.querySelector('.book-card-name > span').textContent = b.title;
+        card.querySelector('.book-card-meta').textContent = [b.subtitle, `${b.chapterCount} 章`, `${wan} 万字`].filter(Boolean).join(' · ');
+        card.onclick = () => switchBook(b.id);
+        list.appendChild(card);
+      });
     }
 
     function renderTOC() {
       if (!bookData) return;
+      const tabsEl = $('toc-book-tabs');
+      tabsEl.innerHTML = '';
+      const books = (shelfMeta && shelfMeta.books) || [];
+      books.forEach((b) => {
+        const btn = document.createElement('button');
+        btn.className = 'toc-book-tab' + (b.id === appState.currentBookId ? ' active' : '');
+        btn.textContent = b.title;
+        btn.onclick = () => switchBook(b.id, true);
+        tabsEl.appendChild(btn);
+      });
+
       const vols = ['全部', ...new Set(bookData.chapters.map((c) => c.volume))];
+      if (!vols.includes(tocVolumeFilter)) tocVolumeFilter = '全部';
       const volsEl = $('toc-vols');
       volsEl.innerHTML = '';
       vols.forEach((v) => {
@@ -780,6 +1034,7 @@
         volsEl.appendChild(btn);
       });
 
+      const prog = getBookProgress(appState.currentBookId);
       const listEl = $('toc-list');
       listEl.innerHTML = '';
       let items = bookData.chapters.filter((c) => {
@@ -792,8 +1047,13 @@
       const frag = document.createDocumentFragment();
       items.forEach((c) => {
         const div = document.createElement('div');
-        div.className = 'toc-item' + (c.id === readState.chapterId ? ' active' : '');
-        div.innerHTML = `<span>${c.title}</span><span class="toc-vol-tag">${c.volume}</span>`;
+        div.className = 'toc-item' + (c.id === prog.chapterId ? ' active' : '');
+        const title = document.createElement('span');
+        title.textContent = c.title;
+        const volume = document.createElement('span');
+        volume.className = 'toc-vol-tag';
+        volume.textContent = c.volume;
+        div.append(title, volume);
         div.onclick = () => {
           closeAllOverlays();
           renderChapter(c.id);
@@ -801,13 +1061,14 @@
         frag.appendChild(div);
       });
       listEl.appendChild(frag);
-      $('toc-meta-info').textContent = `目录（${bookData.chapters.length} 章）`;
+      $('toc-meta-info').textContent = `${bookData.title}（${bookData.chapters.length} 章）`;
     }
 
     function closeAllOverlays() {
       $('toolbar-top').classList.remove('open');
       $('toolbar-bottom').classList.remove('open');
       $('settings-sheet').classList.remove('open');
+      $('bookshelf-sheet').classList.remove('open');
       $('toc-drawer').classList.remove('open');
       $('backdrop').classList.remove('open');
     }
@@ -834,34 +1095,101 @@
       }
     }
 
-    async function loadFromNetworkAndDecrypt(passphrase, silent = false, onStatus = null) {
-      if (onStatus) onStatus('正在检查书库版本...');
-      const metaResp = await fetchWithTimeout('meta.json?t=' + Date.now(), 15000);
-      const meta = await metaResp.json();
-      if (bookData && readState.version === meta.version) {
-        if (!silent) showToast(`已是最新（共 ${meta.chapterCount} 章）`);
-        return false;
+    async function loadBook(bookId, passphrase, forceNet = false, onStatus = null) {
+      const metaBook = (shelfMeta && shelfMeta.books || []).find((b) => b.id === bookId)
+        || (shelfMeta && shelfMeta.books && shelfMeta.books[0]);
+      if (!metaBook) throw new Error('书库元数据缺失');
+
+      const prog = getBookProgress(metaBook.id);
+
+      if (!forceNet && decryptedCache[metaBook.id] && prog.version === metaBook.version) {
+        return { data: decryptedCache[metaBook.id], updated: false, metaBook };
       }
-      if (onStatus) onStatus('正在下载加密书库...');
-      const encResp = await fetchWithTimeout('book.enc.json?t=' + Date.now(), 30000);
+
+      if (!forceNet && prog.version === metaBook.version) {
+        const cachedEnc = await idbGet('enc_' + metaBook.id);
+        if (cachedEnc) {
+          try {
+            if (onStatus) onStatus('正在解密本地缓存...');
+            const dec = await decryptBook(cachedEnc, passphrase);
+            decryptedCache[metaBook.id] = dec;
+            return { data: dec, updated: false, metaBook };
+          } catch (_) {}
+        }
+      }
+
+      if (onStatus) onStatus(`正在下载《${metaBook.title}》...`);
+      const encResp = await fetchWithTimeout(`${metaBook.file}?t=${Date.now()}`, 30000);
       const encObj = await encResp.json();
       if (onStatus) onStatus('正在本地解密...');
-      const decrypted = await decryptBook(encObj, passphrase);
+      const dec = await decryptBook(encObj, passphrase);
 
-      bookData = decrypted;
-      readState.version = meta.version;
-      saveReadState();
+      decryptedCache[metaBook.id] = dec;
+      prog.version = metaBook.version;
+      saveAppState();
+      await idbSet('enc_' + metaBook.id, encObj);
+      return { data: dec, updated: true, metaBook };
+    }
+
+    async function syncShelfMeta(passphrase, onStatus = null, allowOffline = false) {
+      if (onStatus) onStatus('正在检查书库版本...');
+      let rawMeta;
       try {
-        localStorage.setItem(STORAGE_CACHE, JSON.stringify(encObj));
+        const metaResp = await fetchWithTimeout('meta.json?t=' + Date.now(), 15000);
+        rawMeta = await metaResp.json();
+      } catch (err) {
+        if (!allowOffline) throw err;
+        rawMeta = JSON.parse(localStorage.getItem(STORAGE_META_CACHE) || 'null');
+        if (!rawMeta?.catalog) throw err;
+      }
+      if (!rawMeta?.catalog) throw new Error('书库更新中，请刷新后重试');
+      if (onStatus) onStatus('正在解锁书架...');
+      const catalog = await decryptBook(rawMeta.catalog, passphrase);
+      if (!catalog.books?.length || catalog.version !== rawMeta.version) {
+        throw new Error('书架数据无法读取');
+      }
+      try {
+        localStorage.setItem(STORAGE_META_CACHE, JSON.stringify(rawMeta));
       } catch (_) {}
+      return catalog;
+    }
 
-      $('tb-book-title').textContent = bookData.title;
-      if (!silent) showToast(`已同步最新：共 ${bookData.chapters.length} 章`);
-      return true;
+    async function switchBook(targetBookId, keepTocOpen = false) {
+      const pass = localStorage.getItem(STORAGE_PASS);
+      if (!pass || readerBusy) return;
+      if (targetBookId === appState.currentBookId && bookData) {
+        if (!keepTocOpen) closeAllOverlays();
+        return;
+      }
+      readerBusy = true;
+      showToast('正在切换书籍...');
+      try {
+        const result = await loadBook(targetBookId, pass, false);
+        appState.currentBookId = result.metaBook.id;
+        bookData = result.data;
+        tocVolumeFilter = '全部';
+        tocQuery = '';
+        $('toc-search').value = '';
+        saveAppState();
+        const prog = getBookProgress(appState.currentBookId);
+        renderChapter(prog.chapterId || 0, prog.scrollRatio || 0);
+        if (keepTocOpen) {
+          renderTOC();
+        } else {
+          closeAllOverlays();
+        }
+        showToast(`已切换至《${bookData.title}》（${bookData.chapters.length} 章）`);
+      } catch (err) {
+        showToast('切换失败：' + (err.message || '请检查网络'));
+      } finally {
+        readerBusy = false;
+      }
     }
 
     async function unlockWithPassphrase(passphrase, isAuto = false) {
       const btn = $('unlock-btn');
+      if (btn.disabled) return;
+      btn.disabled = true;
       const errEl = $('lock-error');
       const setStatus = (msg) => {
         if (!isAuto) btn.textContent = msg;
@@ -871,40 +1199,30 @@
         if (!window.crypto || !window.crypto.subtle) {
           throw new Error('当前非 HTTPS 安全环境，请使用 https:// 链接在 Safari 中打开');
         }
-        if (!isAuto) {
-          btn.disabled = true;
-          setStatus('正在解锁...');
+        shelfMeta = await syncShelfMeta(passphrase, setStatus, true);
+        if (!shelfMeta.books.some((b) => b.id === appState.currentBookId)) {
+          appState.currentBookId = shelfMeta.defaultBook || shelfMeta.books[0].id;
         }
-        // Try cached encrypted blob first for instant open
-        const cachedRaw = localStorage.getItem(STORAGE_CACHE);
-        if (cachedRaw) {
-          try {
-            bookData = await decryptBook(JSON.parse(cachedRaw), passphrase);
-            $('lock-screen').classList.add('hidden');
-            localStorage.setItem(STORAGE_PASS, passphrase);
-            renderChapter(readState.chapterId || 0, readState.scrollRatio || 0);
-          } catch (_) {
-            localStorage.removeItem(STORAGE_CACHE);
-          }
-        }
-        const updated = await loadFromNetworkAndDecrypt(passphrase, isAuto, setStatus);
-        $('lock-screen').classList.add('hidden');
+        const res = await loadBook(appState.currentBookId, passphrase, false, setStatus);
+        bookData = res.data;
         localStorage.setItem(STORAGE_PASS, passphrase);
-        if (updated || !cachedRaw) {
-          renderChapter(readState.chapterId || 0, readState.scrollRatio || 0);
+        $('pass-input').value = '';
+        $('lock-screen').classList.add('hidden');
+        const prog = getBookProgress(appState.currentBookId);
+        renderChapter(prog.chapterId || 0, prog.scrollRatio || 0);
+        if (!isAuto && res.updated) {
+          showToast(`已同步《${bookData.title}》：共 ${bookData.chapters.length} 章`);
         }
       } catch (err) {
-        if (isAuto) {
+        if (isAuto && err.name === 'OperationError') {
           localStorage.removeItem(STORAGE_PASS);
-          $('lock-screen').classList.remove('hidden');
+          errEl.textContent = '请输入最新的阅读口令';
+        } else if (err.name === 'AbortError') {
+          errEl.textContent = '网络请求超时，请检查网络后重试';
+        } else if (err.name === 'OperationError') {
+          errEl.textContent = '口令不正确，请重新输入';
         } else {
-          if (err.name === 'AbortError') {
-            errEl.textContent = '网络请求超时，请检查网络后重试';
-          } else if (err.name === 'OperationError') {
-            errEl.textContent = '口令不正确，请重新输入';
-          } else {
-            errEl.textContent = '解锁失败：' + (err.message || '请检查网络或口令');
-          }
+          errEl.textContent = '解锁失败：' + (err.message || '请检查网络或口令');
         }
       } finally {
         btn.disabled = false;
@@ -930,28 +1248,41 @@
       toggleToolbars();
     });
 
-    $('header-toc-trigger').onclick = () => {
+    const openShelf = () => {
+      closeAllOverlays();
+      renderBookshelf();
+      $('backdrop').classList.add('open');
+      $('bookshelf-sheet').classList.add('open');
+    };
+    $('header-shelf-trigger').onclick = openShelf;
+    $('tb-book-title').onclick = openShelf;
+    $('btn-shelf').onclick = openShelf;
+
+    const openToc = () => {
+      closeAllOverlays();
       renderTOC();
       $('backdrop').classList.add('open');
       $('toc-drawer').classList.add('open');
     };
-    $('btn-toc').onclick = () => {
-      $('toolbar-top').classList.remove('open');
-      $('toolbar-bottom').classList.remove('open');
-      renderTOC();
-      $('backdrop').classList.add('open');
-      $('toc-drawer').classList.add('open');
-    };
+    $('header-toc-trigger').onclick = openToc;
+    $('header-chapter-title').onclick = openToc;
+    $('btn-toc').onclick = openToc;
+
     $('btn-settings').onclick = () => {
-      $('toolbar-top').classList.remove('open');
-      $('toolbar-bottom').classList.remove('open');
+      closeAllOverlays();
       $('backdrop').classList.add('open');
       $('settings-sheet').classList.add('open');
     };
     $('backdrop').onclick = closeAllOverlays;
 
-    const goPrev = () => { if (readState.chapterId > 0) renderChapter(readState.chapterId - 1); };
-    const goNext = () => { if (bookData && readState.chapterId < bookData.chapters.length - 1) renderChapter(readState.chapterId + 1); };
+    const goPrev = () => {
+      const prog = getBookProgress(appState.currentBookId);
+      if (prog.chapterId > 0) renderChapter(prog.chapterId - 1);
+    };
+    const goNext = () => {
+      const prog = getBookProgress(appState.currentBookId);
+      if (bookData && prog.chapterId < bookData.chapters.length - 1) renderChapter(prog.chapterId + 1);
+    };
     $('btn-prev').onclick = goPrev;
     $('btn-prev-end').onclick = goPrev;
     $('btn-next').onclick = goNext;
@@ -963,13 +1294,27 @@
 
     const manualSync = async () => {
       const pass = localStorage.getItem(STORAGE_PASS);
-      if (!pass) return;
-      showToast('正在检查更新...');
+      if (!pass || readerBusy) return;
+      readerBusy = true;
+      const previousShelf = shelfMeta;
+      showToast('正在检查书库更新...');
       try {
-        const updated = await loadFromNetworkAndDecrypt(pass, false);
-        if (updated) renderChapter(readState.chapterId, readState.scrollRatio);
+        const oldVer = getBookProgress(appState.currentBookId).version;
+        shelfMeta = await syncShelfMeta(pass);
+        const res = await loadBook(appState.currentBookId, pass, false);
+        bookData = res.data;
+        if (res.updated || oldVer !== res.metaBook.version) {
+          const prog = getBookProgress(appState.currentBookId);
+          renderChapter(prog.chapterId, prog.scrollRatio);
+          showToast(`已更新《${bookData.title}》：共 ${bookData.chapters.length} 章`);
+        } else {
+          showToast(`已是最新（共 ${shelfMeta.books.length} 本书）`);
+        }
       } catch (_) {
+        shelfMeta = previousShelf;
         showToast('检查更新失败，请稍后重试');
+      } finally {
+        readerBusy = false;
       }
     };
     $('header-sync-btn').onclick = manualSync;
@@ -1012,7 +1357,7 @@
     window.addEventListener('scroll', () => {
       updateFooterProgress();
       clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(saveReadState, 250);
+      scrollTimer = setTimeout(saveAppState, 250);
     }, { passive: true });
 
     function updateClock() {
