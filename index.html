@@ -1119,7 +1119,7 @@
       }
 
       if (onStatus) onStatus(`正在下载《${metaBook.title}》...`);
-      const encResp = await fetchWithTimeout(`${metaBook.file}?t=${Date.now()}`, 30000);
+      const encResp = await fetchWithTimeout(`${metaBook.file}?t=${Date.now()}`, 60000);
       const encObj = await encResp.json();
       if (onStatus) onStatus('正在本地解密...');
       const dec = await decryptBook(encObj, passphrase);
@@ -1135,7 +1135,7 @@
       if (onStatus) onStatus('正在检查书库版本...');
       let rawMeta;
       try {
-        const metaResp = await fetchWithTimeout('meta.json?t=' + Date.now(), 15000);
+        const metaResp = await fetchWithTimeout('meta.json?t=' + Date.now(), 60000);
         rawMeta = await metaResp.json();
       } catch (err) {
         if (!allowOffline) throw err;
@@ -1310,9 +1310,10 @@
         } else {
           showToast(`已是最新（共 ${shelfMeta.books.length} 本书）`);
         }
-      } catch (_) {
+      } catch (err) {
         shelfMeta = previousShelf;
-        showToast('检查更新失败，请稍后重试');
+        const msg = err?.name === 'AbortError' ? '请求超时，请检查网络或代理后重试' : (err?.message || '网络异常，请稍后重试');
+        showToast(`更新失败：${msg}`);
       } finally {
         readerBusy = false;
       }
